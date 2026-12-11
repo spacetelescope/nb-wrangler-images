@@ -1,0 +1,1975 @@
+# Image header information
+image_spec_header:
+  image_name: TIKE-2026.2.2
+  deployment_name: wrangler  # currenty tike, roman, or jwebbinar, or wrangler
+  kernel_name: TIKE-2026.2   # currently tess, roman-cal, or masterclass (and conda env name)
+  display_name: TIKE 2026.2  # menu item in JupyterLab kernel selection list
+  description: |
+    This spec is for the production version of the TIKE fall image.
+  valid_on: '2026-09-01'
+  expires_on: '2027-09-01'
+  python_version: '3.13'
+
+system:  # Ignore unless you're developing for wrangler or care about update date / hash
+  spec_version: '2.3'
+  archive_format: .tar
+  primary_repo: spacetelescope/tike_content
+  nb-wrangler:
+    repo: https://github.com/spacetelescope/nb-wrangler.git
+    ref: main
+  spi:
+    repo: https://github.com/spacetelescope/science-platform-images.git
+    ref: main
+  # commands:
+  #   # default is "uv pip".  SPI had to use pip.  pip not picky about pyproject.toml version;  uv crashes
+  #   pip: pip
+  #   # choose this over any env var setting but not CLI
+  #   favor: spec
+  date_updated: '2026-12-11T15:39:55.133875'
+  spec_sha256: e28ee4f87c6e42d6344fd3c83b21435c3d9c2dffcaabec0323488d33b2e6b17f
+
+repositories:
+  tike_content:
+    url: https://github.com/spacetelescope/tike_content
+    ref: main
+  mast_notebooks:
+    url: https://github.com/spacetelescope/mast_notebooks
+    ref: main
+
+selected_notebooks:
+  tike_notebook_selection:
+    repo: tike_content
+    root_directory: content/notebooks/
+    include_subdirs:
+      - data-access/
+      - lcviz-tutorial/
+      - tglc/
+      - zooniverse_view_lightcurve/
+  mast_tess_kepler_selection:
+    repo: mast_notebooks
+    root_directory: notebooks/
+    include_subdirs:
+      - Kepler/measuring_a_rotation_period
+      - HSC/HSC_TAP
+      - interactive_data_exploration/how_to/browse_roman_observations
+      - TESS/beginner_how_to_use_lc
+      - TESS/beginner_tour_lc_tp
+      - Kepler/identifying_transiting_planet_signals
+      - Kepler/instrumental_noise_4_electronic_noise
+
+apt_packages:
+  - libgl1-mesa-dev   # for JDaviz
+  - libglu1-mesa-dev
+  - libglfw3-dev
+  - libglew-dev
+
+# Packages installed by mamba in the mission environment only.
+extra_mamba_packages:
+  - pip
+
+# Packages installed by mamba in both base and mission environments.
+common_mamba_packages: []
+
+# Packages are installed by pip or uv pip in the mission environment only.
+extra_pip_packages:
+  - lsstdesc.coord
+  - healpy>=1.20.b1
+  - jdaviz>=5.0.3 # motorcyle
+  # For lcviz:
+  - oktopus
+  - autograd
+
+# Packages installed by pip or uv pip in both base and mission environments.
+common_pip_packages:
+  - bqplot-gl==0.0.0
+  - bqplot>=0.12.47,<0.13
+  - motorcycle==0.1.2
+  - dotenv
+  - jupyter-collaboration<5
+  - jupyter-server-ydoc<3
+  - nb-wrangler
+
+# Packages for which overall dependency constaints overridden. May defeat
+# overall constraint resolution since it is overriding these w/o concern
+# for conflicts.
+override_pip_versions:
+  - git+https://github.com/snbianco/astroquery.git@2026.2  # conflict with browse_roman_observations version
+
+# A text file that will be injected into image builds and executed by Docker.
+dockerfile_aux_sh: |
+  #! /bin/bash
+  set -euxo pipefail
+
+# Image-specific files that are downloaded and/or copied to the specified locations in images
+assets:
+  - repo: https://github.com/spacetelescope/nb-wrangler-images.git
+    ref: main
+    items:
+      - source: assets/tike/jp_app_launcher.yaml
+        destination: /opt/environments
+      - source: assets/generic/catalog-schema-browser.ipynb
+        destination: /opt/environments
+      - source: assets/generic/stop_server_ext.json
+        destination: /etc/jupyter/jupyter_server_config.d/
+      - source: assets/generic/stop_server_ext.py
+        destination: /srv/jupyter/
+      - source: assets/generic/post-start-hook
+        destination: /opt/environments/post-start-hook
+      - source: assets/generic/test
+        destination: /opt/environments/test
+
+environment_vars:
+  PYTHONPATH: /srv/jupyter:$PYTHONPATH
+
+test_environment_vars:
+  CI: "true"
+
+deactivated_dev_overrides:
+  system:
+    primary_repo: jaytmiller/tike_content
+    nb-wrangler:
+      repo: https://github.com/jaytmiller/nb-wrangler.git
+      ref: dev
+    spi:
+      repo: https://github.com/jaytmiller/science-platform-images.git
+      ref: dev
+  repositories:
+    tike_content:
+      url: https://github.com/spacetelescope/tike_content
+      ref: main
+    mast_notebooks:
+      url: https://github.com/spacetelescope/mast_notebooks
+      ref: main
+
+out:
+  data:
+    spec_inputs:
+      references/tike_content/refdata_dependencies.yaml:
+        install_files: {}
+        other_variables: {}
+      references/mast_notebooks/refdata_dependencies.yaml:
+        install_files: {}
+        other_variables: {}
+    spec_exports: {}
+    pantry_exports: {}
+    metadata: {}
+  repositories:
+    tike_content:
+      url: https://github.com/spacetelescope/tike_content
+      ref: 3cb9940e037d91a0197bdcecf19f00dd714ec1d9
+      resolved_ref: main
+    mast_notebooks:
+      url: https://github.com/spacetelescope/mast_notebooks
+      ref: 7f2a373d37aa56795229c7806cbd3b50cf5964c5
+
+      resolved_ref: main
+  spi:
+    repo: https://github.com/spacetelescope/science-platform-images.git
+    ref: bc98da87133ac644da6af4c32da37c90e830789b
+  # commands:
+  #   # default is "uv pip".  SPI had to use pip.  pip not picky about pyproject.toml version;  uv crashes
+  #   pip: pip
+  #   # choose this over any env var setting but not CLI
+  #   favor: spec
+  test_notebooks:
+    - tike_notebook_selection:
+        - references/tike_content/content/notebooks/data-access/data-access.ipynb
+        - references/tike_content/content/notebooks/lcviz-tutorial/lcviz_tutorial.ipynb
+        - references/tike_content/content/notebooks/tglc/tglc.ipynb
+        - references/tike_content/content/notebooks/zooniverse_view_lightcurve/zooniverse_view_lightcurve.ipynb
+    - mast_tess_kepler_selection:
+        - references/mast_notebooks/notebooks/HSC/HSC_TAP/HSC_TAP.ipynb
+        - references/mast_notebooks/notebooks/Kepler/identifying_transiting_planet_signals/identifying_transiting_planet_signals.ipynb
+        - references/mast_notebooks/notebooks/Kepler/instrumental_noise_4_electronic_noise/instrumental_noise_4_electronic_noise.ipynb
+        - references/mast_notebooks/notebooks/Kepler/measuring_a_rotation_period/measuring_a_rotation_period.ipynb
+        - references/mast_notebooks/notebooks/TESS/beginner_how_to_use_lc/beginner_how_to_use_lc.ipynb
+        - references/mast_notebooks/notebooks/TESS/beginner_tour_lc_tp/beginner_tour_lc_tp.ipynb
+        - references/mast_notebooks/notebooks/interactive_data_exploration/how_to/browse_roman_observations/browse_roman_observations.ipynb
+  nb_to_imports:
+    references/mast_notebooks/notebooks/HSC/HSC_TAP/HSC_TAP.ipynb:
+      - matplotlib
+      - numpy
+      - pyvo
+      - scipy
+      - time
+      - warnings
+    ? references/mast_notebooks/notebooks/Kepler/identifying_transiting_planet_signals/identifying_transiting_planet_signals.ipynb
+    :   - lightkurve
+        - numpy
+    ? references/mast_notebooks/notebooks/Kepler/instrumental_noise_4_electronic_noise/instrumental_noise_4_electronic_noise.ipynb
+    :   - lightkurve
+        - matplotlib
+        - numpy
+    references/mast_notebooks/notebooks/Kepler/measuring_a_rotation_period/measuring_a_rotation_period.ipynb:
+      - lightkurve
+      - numpy
+    references/mast_notebooks/notebooks/TESS/beginner_how_to_use_lc/beginner_how_to_use_lc.ipynb:
+      - astropy
+      - matplotlib
+      - numpy
+    references/mast_notebooks/notebooks/TESS/beginner_tour_lc_tp/beginner_tour_lc_tp.ipynb:
+      - astropy
+      - matplotlib
+      - numpy
+    ? references/mast_notebooks/notebooks/interactive_data_exploration/how_to/browse_roman_observations/browse_roman_observations.ipynb
+    :   - astropy
+        - mast_aladin
+        - mast_table
+    references/tike_content/content/notebooks/data-access/data-access.ipynb:
+      - astropy
+      - astroquery
+      - matplotlib
+      - numpy
+    references/tike_content/content/notebooks/lcviz-tutorial/lcviz_tutorial.ipynb:
+      - astroquery
+      - lcviz
+      - lightkurve
+    references/tike_content/content/notebooks/tglc/tglc.ipynb:
+      - astropy
+      - astroquery
+      - matplotlib
+      - numpy
+    references/tike_content/content/notebooks/zooniverse_view_lightcurve/zooniverse_view_lightcurve.ipynb:
+      - astropy
+      - astroquery
+      - matplotlib
+      - s3fs
+  kernel_name: TIKE-2026.2
+  mamba_spec: |
+    name: TIKE-2026.2
+    channels:
+      - conda-forge
+    dependencies:
+      - jupyter-packaging
+      - nodejs>=22.0,<26.0a0
+      - pip
+      - pip-tools
+      - setuptools<82.0.0
+      - pip
+      - python=3.13
+      - uv
+      - pip
+      - ipykernel
+      - jupyter
+      - cython
+      - setuptools
+      - wheel
+  mamba_package_map:
+    base_mamba_deps:
+      - python=3.13
+    common_mamba_packages: []
+    extra_mamba_packages:
+      - pip
+    spi_mamba_packages:
+      - jupyter-packaging
+      - nodejs>=22.0,<26.0a0
+      - pip
+      - pip-tools
+      - setuptools<82.0.0
+    wrangler_target_packages:
+      - uv
+      - pip
+      - ipykernel
+      - jupyter
+      - cython
+      - setuptools
+      - wheel
+  non_mamba_pip_package_files:
+    - /home/ai/micromamba/temps/common_pip_packages.txt:
+        - bqplot-gl==0.0.0
+        - bqplot>=0.12.47,<0.13
+        - dotenv
+        - jupyter-collaboration<5
+        - jupyter-server-ydoc<3
+        - motorcycle==0.1.2
+        - nb-wrangler
+    - /home/ai/micromamba/temps/extra_pip_packages.txt:
+        - autograd
+        - healpy>=1.20.b1
+        - jdaviz>=5.0.3
+        - lsstdesc.coord
+        - oktopus
+    - references/mast_notebooks/notebooks/HSC/HSC_TAP/requirements.txt:
+        - astropy >= 7.2.0
+        - matplotlib>=3.10.9
+        - numpy >= 2.4.6
+        - pyvo >= 1.8.1
+        - requests >= 2.34.2
+        - scipy >= 1.17.1
+    - references/mast_notebooks/notebooks/Kepler/identifying_transiting_planet_signals/requirements.txt:
+        - lightkurve>=2.6.0
+        - numpy >= 2.4.6
+    - references/mast_notebooks/notebooks/Kepler/instrumental_noise_4_electronic_noise/requirements.txt:
+        - lightkurve >= 2.4.2
+        - matplotlib >= 3.6.0
+        - numpy >= 1.23.4
+    - references/mast_notebooks/notebooks/Kepler/measuring_a_rotation_period/requirements.txt:
+        - lightkurve>=2.6.0
+        - numpy >= 2.4.6
+    - references/mast_notebooks/notebooks/TESS/beginner_how_to_use_lc/requirements.txt:
+        - astropy >= 7.2.0
+        - matplotlib>=3.10.9
+        - numpy >= 2.4.6
+    - references/mast_notebooks/notebooks/TESS/beginner_tour_lc_tp/requirements.txt:
+        - astropy >= 5.3.3
+        - matplotlib >= 3.6.0
+        - numpy >= 1.23.4
+    - references/mast_notebooks/notebooks/interactive_data_exploration/how_to/browse_roman_observations/requirements.txt:
+        - git+https://github.com/astropy/astroquery.git
+        - git+https://github.com/spacetelescope/mast-aladin.git
+        - git+https://github.com/spacetelescope/mast-table.git
+    - references/science-platform-images/deployments/common/common-env/common.pip:
+        - black
+        - boto3
+        - ddtrace
+        - flask
+        - ipykernel
+        - ipython
+        - jupyterhub
+        - nbgitpuller
+        - numpy
+        - papermill
+        - pip-tools
+        - pipdeptree
+        - playwright
+        - psycopg2-binary
+        - pydeps
+        - requests
+        - yq
+    - references/science-platform-images/deployments/common/common-env/docs.pip:
+        - matplotlib
+        - nbsphinx
+        - sphinx
+        - sphinx-astropy
+        - sphinx-automodapi
+        - sphinx-rtd-theme
+        - stsci-rtd-theme
+    - references/science-platform-images/deployments/common/common-env/jupyter.pip:
+        - anywidget
+        - bqplot
+        - bqplot-image-gl
+        - git+https://github.com/spacetelescope/stsci-announce.git
+        - glue-jupyter
+        - ipydatawidgets
+        - ipyevents
+        - ipygoldenlayout
+        - ipykernel
+        - ipympl
+        - ipypopout
+        - ipysplitpanes
+        - ipyvolume
+        - ipyvuetify
+        - ipywebrtc
+        - ipywidgets
+        - jupyter-app-launcher
+        - jupyter-client
+        - jupyter-collaboration
+        - jupyter-core
+        - jupyter-packaging
+        - jupyter-resource-usage
+        - jupyter-server
+        - jupyter-server-proxy
+        - jupyter_bokeh
+        - jupyterhub
+        - jupyterlab
+        - jupyterlab-git
+        - jupyterlab-pygments
+        - jupyterlab-widgets
+        - jupytext
+        - notebook
+        - sidecar
+        - solara
+        - voila>=0.5.11,<0.6
+    - references/science-platform-images/deployments/common/common-env/required.pip:
+        - GitPython
+        - ipykernel
+        - papermill
+    - references/science-platform-images/deployments/common/common-env/testing.pip:
+        - ci-watson
+        - distlib
+        - flake8
+        - pytest
+        - pytest-doctestplus
+        - pytest-openfiles
+        - requests_mock
+    - references/tike_content/content/notebooks/data-access/requirements.txt:
+        - astropy >= 7.0.0
+        - astroquery >= 0.4.10
+        - matplotlib >= 3.9
+        - numpy >= 1.26
+    - references/tike_content/content/notebooks/lcviz-tutorial/requirements.txt:
+        - astroquery >= 0.4.10
+        - lcviz >= 1.1
+        - lightkurve >= 2.5.1
+    - references/tike_content/content/notebooks/tglc/requirements.txt:
+        - astroquery >= 0.4.10
+        - lcviz >= 1.1
+        - lightkurve >= 2.5.1
+        - matplotlib >= 3.9
+        - numpy >= 1.26
+    - references/tike_content/content/notebooks/zooniverse_view_lightcurve/requirements.txt:
+        - astropy >= 7.0.0
+        - astroquery >= 0.4.10
+        - matplotlib >= 3.9
+  pip_compiler_output: |
+    accessible-pygments==0.0.5
+        # via pydata-sphinx-theme
+    aiobotocore==3.9.1
+        # via s3fs
+    aiodns==4.0.4
+        # via jupyterhub
+    aiohappyeyeballs==2.7.1
+        # via aiohttp
+    aiohttp==3.14.3
+        # via
+        #   aiobotocore
+        #   jupyter-server-proxy
+        #   jupyterhub
+        #   s3fs
+    aioitertools==0.13.0
+        # via aiobotocore
+    aiosignal==1.4.0
+        # via aiohttp
+    alabaster==1.0.0
+        # via sphinx
+    alembic==1.19.2
+        # via jupyterhub
+    annotated-types==0.8.0
+        # via pydantic
+    anyio==4.15.1
+        # via
+        #   httpx
+        #   jupyter-server
+        #   jupyter-ydoc
+        #   jupyterlab-git-core
+        #   pycrdt
+        #   pycrdt-store
+        #   pycrdt-websocket
+        #   sqlite-anyio
+        #   starlette
+        #   watchfiles
+    anywidget==0.11.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   ipyaladin
+    appnope==1.0.0 ; sys_platform == 'darwin'
+        # via ipykernel
+    argcomplete==3.7.2
+        # via yq
+    argon2-cffi==25.1.0
+        # via jupyter-server
+    argon2-cffi-bindings==26.1.0
+        # via argon2-cffi
+    arrow==1.4.0
+        # via isoduration
+    asdf==5.4.0
+        # via
+        #   asdf-astropy
+        #   asdf-coordinates-schemas
+        #   crds
+        #   gwcs
+        #   jdaviz
+        #   rad
+        #   roman-datamodels
+        #   specutils
+        #   stdatamodels
+    asdf-astropy==0.11.0
+        # via
+        #   gwcs
+        #   rad
+        #   roman-datamodels
+        #   specutils
+        #   stdatamodels
+    asdf-coordinates-schemas==0.5.1
+        # via
+        #   asdf-astropy
+        #   asdf-wcs-schemas
+    asdf-standard==1.5.0
+        # via
+        #   asdf
+        #   asdf-astropy
+        #   asdf-coordinates-schemas
+        #   asdf-transform-schemas
+        #   asdf-wcs-schemas
+        #   rad
+    asdf-transform-schemas==0.6.0
+        # via
+        #   asdf-astropy
+        #   asdf-wcs-schemas
+        #   stdatamodels
+    asdf-wcs-schemas==0.5.0
+        # via gwcs
+    asteval==1.0.10
+        # via jdaviz
+    astropy==8.0.1
+        # via
+        #   -r references/mast_notebooks/notebooks/HSC/HSC_TAP/requirements.txt
+        #   -r references/mast_notebooks/notebooks/TESS/beginner_how_to_use_lc/requirements.txt
+        #   -r references/mast_notebooks/notebooks/TESS/beginner_tour_lc_tp/requirements.txt
+        #   -r references/tike_content/content/notebooks/data-access/requirements.txt
+        #   -r references/tike_content/content/notebooks/zooniverse_view_lightcurve/requirements.txt
+        #   asdf-astropy
+        #   astroquery
+        #   casa-formats-io
+        #   crds
+        #   glue-astronomy
+        #   glue-core
+        #   gwcs
+        #   healpy
+        #   ipyaladin
+        #   jdaviz
+        #   lcviz
+        #   lightkurve
+        #   ndcube
+        #   photutils
+        #   pysiaf
+        #   pyvo
+        #   radio-beam
+        #   regions
+        #   roman-datamodels
+        #   specreduce
+        #   spectral-cube
+        #   specutils
+        #   stdatamodels
+    astropy-iers-data==0.2026.9.7.0.56.14
+        # via astropy
+    astropy-sphinx-theme==3.1
+        # via sphinx-astropy
+    astroquery @ git+https://github.com/snbianco/astroquery.git@3343d59dcba09d32606df21ce2de0c1a6cd2480d
+        # via
+        #   --override /home/ai/micromamba/temps/TIKE-2026.2-override-pip.txt
+        #   -r references/mast_notebooks/notebooks/interactive_data_exploration/how_to/browse_roman_observations/requirements.txt
+        #   -r references/tike_content/content/notebooks/data-access/requirements.txt
+        #   -r references/tike_content/content/notebooks/lcviz-tutorial/requirements.txt
+        #   -r references/tike_content/content/notebooks/tglc/requirements.txt
+        #   -r references/tike_content/content/notebooks/zooniverse_view_lightcurve/requirements.txt
+        #   jdaviz
+        #   lightkurve
+        #   mast-aladin
+        #   mast-table
+    asttokens==3.0.2
+        # via stack-data
+    async-lru==2.3.0
+        # via jupyterlab
+    attrs==26.1.0
+        # via
+        #   aiohttp
+        #   asdf
+        #   jsonschema
+        #   referencing
+    autograd==1.9.1
+        # via
+        #   -r /home/ai/micromamba/temps/extra_pip_packages.txt
+        #   oktopus
+    babel==2.18.0
+        # via
+        #   jupyterlab-server
+        #   pydata-sphinx-theme
+        #   sphinx
+    beautifulsoup4==4.15.0
+        # via
+        #   astroquery
+        #   lightkurve
+        #   nbconvert
+        #   pydata-sphinx-theme
+    black==26.5.1
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    bleach==6.4.0
+        # via nbconvert
+    blinker==1.9.0
+        # via flask
+    bokeh==3.10.0
+        # via
+        #   jupyter-bokeh
+        #   lightkurve
+    boto3==1.43.75
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    botocore==1.43.75
+        # via
+        #   aiobotocore
+        #   boto3
+        #   s3transfer
+    bqplot==0.12.47
+        # via
+        #   -r /home/ai/micromamba/temps/common_pip_packages.txt
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   bqplot-gl
+        #   bqplot-image-gl
+        #   bqplot-linlog
+        #   glue-jupyter
+        #   ipyvolume
+        #   jdaviz
+    bqplot-gl==0.0.0
+        # via
+        #   -r /home/ai/micromamba/temps/common_pip_packages.txt
+        #   glue-jupyter
+    bqplot-image-gl==1.10.2
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   glue-jupyter
+    bqplot-linlog==0.2.1
+        # via glue-jupyter
+    build==1.6.0
+        # via
+        #   nab-project
+        #   pip-tools
+    bytecode==0.19.0
+        # via ddtrace
+    cachebox==5.2.3
+        # via deepdiff
+    cachetools==7.1.8
+        # via solara-ui
+    casa-formats-io==0.3.0
+        # via spectral-cube
+    certifi==2026.7.22
+        # via
+        #   httpcore
+        #   httpx
+        #   requests
+    certipy==0.2.3
+        # via jupyterhub
+    cffi==2.1.1
+        # via
+        #   argon2-cffi-bindings
+        #   cryptography
+        #   pycares
+        #   pyzmq
+    charset-normalizer==3.5.1
+        # via requests
+    ci-watson==0.13.1
+        # via -r references/science-platform-images/deployments/common/common-env/testing.pip
+    click==8.5.0
+        # via
+        #   black
+        #   dask
+        #   flask
+        #   papermill
+        #   pip-tools
+        #   rich-click
+        #   solara-server
+        #   uvicorn
+    cloudpickle==3.1.2
+        # via
+        #   dask
+        #   joblib
+    colorama==0.4.6
+        # via
+        #   build
+        #   ci-watson
+        #   ipython
+        #   nbdime
+        #   pytest
+        #   rich-click
+        #   sphinx
+        #   tqdm
+    comm==0.2.3
+        # via
+        #   ipykernel
+        #   ipywidgets
+    contourpy==1.3.3
+        # via matplotlib
+    crds==14.0.0
+        # via ci-watson
+    cryptography==50.0.1
+        # via
+        #   certipy
+        #   secretstorage
+    cycler==0.12.1
+        # via matplotlib
+    dask==2026.8.0
+        # via
+        #   casa-formats-io
+        #   spectral-cube
+    ddtrace==4.14.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/common.pip
+        #   nb-wrangler
+    debugpy==1.8.21
+        # via ipykernel
+    deepdiff==9.1.0
+        # via rad
+    defusedxml==0.7.1
+        # via nbconvert
+    deprecation==2.1.0
+        # via jupyter-packaging
+    dill==0.4.1
+        # via glue-core
+    distlib==0.4.3
+        # via -r references/science-platform-images/deployments/common/common-env/testing.pip
+    docutils==0.22.4
+        # via
+        #   nbsphinx
+        #   pydata-sphinx-theme
+        #   sphinx
+        #   sphinx-rtd-theme
+    dotenv==0.9.9
+        # via -r /home/ai/micromamba/temps/common_pip_packages.txt
+    echo==0.15.0
+        # via
+        #   glue-core
+        #   glue-jupyter
+        #   jdaviz
+        #   mast-aladin
+    entrypoints==0.4
+        # via papermill
+    envier==0.6.1
+        # via ddtrace
+    et-xmlfile==2.0.0
+        # via openpyxl
+    executing==2.2.1
+        # via
+        #   solara-ui
+        #   stack-data
+    fast-histogram==0.14
+        # via
+        #   glue-core
+        #   mpl-scatter-density
+    fastjsonschema==2.22.2
+        # via nbformat
+    fbpca==1.0
+        # via lightkurve
+    filelock==3.32.5
+        # via
+        #   crds
+        #   solara-server
+    flake8==7.3.0
+        # via -r references/science-platform-images/deployments/common/common-env/testing.pip
+    flask==3.1.3
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    fonttools==4.64.0
+        # via matplotlib
+    fqdn==1.5.1
+        # via jsonschema
+    freetype-py==2.5.1
+        # via vispy
+    frozenlist==1.8.0
+        # via
+        #   aiohttp
+        #   aiosignal
+    fsspec==2026.7.0
+        # via
+        #   dask
+        #   mast-aladin
+        #   s3fs
+    future==1.0.0
+        # via lsstdesc-coord
+    gitdb==4.0.12
+        # via gitpython
+    gitpython==3.1.62
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/required.pip
+        #   nbdime
+    glue-astronomy==0.15.0
+        # via jdaviz
+    glue-core==1.27.0
+        # via
+        #   glue-astronomy
+        #   glue-jupyter
+        #   jdaviz
+    glue-jupyter==0.29.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jdaviz
+        #   lcviz
+    greenlet==3.5.5
+        # via
+        #   playwright
+        #   sqlalchemy
+    gwcs==1.0.3
+        # via
+        #   jdaviz
+        #   ndcube
+        #   roman-datamodels
+        #   specreduce
+        #   specutils
+        #   stdatamodels
+    h11==0.16.0
+        # via
+        #   httpcore
+        #   uvicorn
+    h5py==3.16.0
+        # via glue-core
+    healpy==1.20.0
+        # via -r /home/ai/micromamba/temps/extra_pip_packages.txt
+    hsluv==5.0.4
+        # via vispy
+    html5lib==1.1
+        # via astroquery
+    httpcore==1.0.9
+        # via httpx
+    httpx==0.28.1
+        # via
+        #   jupyterlab
+        #   nb-wrangler
+    humanize==4.16.0
+        # via solara-ui
+    idna==3.19
+        # via
+        #   anyio
+        #   httpx
+        #   jdaviz
+        #   jsonschema
+        #   jupyterhub
+        #   requests
+        #   yarl
+    imageio==2.37.4
+        # via scikit-image
+    imagesize==2.0.1
+        # via sphinx
+    iniconfig==2.3.0
+        # via pytest
+    installer==1.0.1
+        # via nab-project
+    ipyaladin==0.8.0
+        # via mast-aladin
+    ipydatawidgets==4.3.5
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   pythreejs
+    ipyevents==2.0.4
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    ipygoldenlayout==0.4.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jdaviz
+    ipykernel==7.3.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/common.pip
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   -r references/science-platform-images/deployments/common/common-env/required.pip
+        #   jdaviz
+        #   jupyter
+        #   jupyter-console
+        #   jupyterlab
+        #   nb-wrangler
+        #   nbclassic
+        #   solara-server
+    ipympl==0.10.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   glue-jupyter
+    ipypopout==2.1.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jdaviz
+        #   mast-aladin
+        #   mast-table
+    ipysplitpanes==0.2.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jdaviz
+    ipython==9.17.1
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/common.pip
+        #   glue-core
+        #   ipykernel
+        #   ipympl
+        #   ipywidgets
+        #   jupyter-console
+    ipython-genutils==0.2.0
+        # via
+        #   glue-jupyter
+        #   nbclassic
+    ipython-pygments-lexers==1.1.1
+        # via ipython
+    ipyvolume==0.6.3
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   glue-jupyter
+    ipyvue==1.12.0
+        # via
+        #   glue-jupyter
+        #   ipygoldenlayout
+        #   ipysplitpanes
+        #   ipyvolume
+        #   ipyvuedraggable
+        #   ipyvuetify
+        #   jdaviz
+        #   solara-ui
+    ipyvuedraggable==1.1.0
+        # via jdaviz
+    ipyvuetify==1.11.3
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   glue-jupyter
+        #   ipypopout
+        #   ipyvolume
+        #   jdaviz
+        #   mast-aladin
+        #   mast-table
+        #   solara-ui
+    ipywebrtc==0.6.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   ipyvolume
+    ipywidgets==8.1.9
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   anywidget
+        #   bqplot
+        #   bqplot-image-gl
+        #   bqplot-linlog
+        #   glue-jupyter
+        #   ipydatawidgets
+        #   ipyevents
+        #   ipympl
+        #   ipypopout
+        #   ipyvolume
+        #   ipyvue
+        #   jdaviz
+        #   jupyter
+        #   jupyter-bokeh
+        #   mast-aladin
+        #   mast-table
+        #   motorcycle
+        #   pythreejs
+        #   reacton
+        #   sidecar
+        #   solara-ui
+    isoduration==20.11.0
+        # via jsonschema
+    itsdangerous==2.2.0
+        # via flask
+    jaraco-classes==3.4.0
+        # via keyring
+    jaraco-context==6.1.2
+        # via keyring
+    jaraco-functools==4.6.0
+        # via keyring
+    jdaviz==5.0.3
+        # via
+        #   -r /home/ai/micromamba/temps/extra_pip_packages.txt
+        #   lcviz
+        #   mast-aladin
+    jedi==0.20.0
+        # via ipython
+    jeepney==0.9.0 ; sys_platform == 'linux'
+        # via
+        #   keyring
+        #   secretstorage
+    jinja2==3.1.6
+        # via
+        #   bokeh
+        #   flask
+        #   jupyter-server
+        #   jupyterhub
+        #   jupyterlab
+        #   jupyterlab-server
+        #   nbconvert
+        #   nbdime
+        #   nbsphinx
+        #   solara-server
+        #   sphinx
+    jmespath==1.1.0
+        # via
+        #   aiobotocore
+        #   asdf
+        #   boto3
+        #   botocore
+    joblib==1.6.0
+        # via
+        #   jdaviz
+        #   scikit-learn
+        #   spectral-cube
+    json5==0.15.0
+        # via jupyterlab-server
+    jsonpointer==3.1.1
+        # via jsonschema
+    jsonschema==4.26.0
+        # via
+        #   jupyter-app-launcher
+        #   jupyter-events
+        #   jupyter-server-ydoc
+        #   jupyterlab-server
+        #   nbformat
+    jsonschema-specifications==2025.9.1
+        # via jsonschema
+    jupyter==1.1.1
+        # via nb-wrangler
+    jupyter-app-launcher==0.3.2
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    jupyter-bokeh==4.1.0
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    jupyter-builder==1.2.3
+        # via
+        #   jupyterlab
+        #   notebook
+    jupyter-client==8.10.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   ipykernel
+        #   jupyter-console
+        #   jupyter-server
+        #   nbclient
+        #   solara-server
+        #   voila
+    jupyter-collaboration==4.4.2
+        # via
+        #   -r /home/ai/micromamba/temps/common_pip_packages.txt
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    jupyter-collaboration-ui==2.4.2
+        # via jupyter-collaboration
+    jupyter-console==6.6.3
+        # via jupyter
+    jupyter-core==5.9.1
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   ipykernel
+        #   jupyter-builder
+        #   jupyter-client
+        #   jupyter-console
+        #   jupyter-server
+        #   jupyterlab
+        #   nbclient
+        #   nbconvert
+        #   nbformat
+        #   voila
+    jupyter-docprovider==2.4.2
+        # via jupyter-collaboration
+    jupyter-events==0.12.1
+        # via
+        #   jupyter-server
+        #   jupyter-server-fileid
+        #   jupyter-server-ydoc
+        #   jupyterhub
+    jupyter-lsp==2.3.1
+        # via jupyterlab
+    jupyter-packaging==0.12.3
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    jupyter-resource-usage==1.3.0
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    jupyter-server==2.21.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jupyter-app-launcher
+        #   jupyter-lsp
+        #   jupyter-resource-usage
+        #   jupyter-server-fileid
+        #   jupyter-server-proxy
+        #   jupyter-server-ydoc
+        #   jupyterlab
+        #   jupyterlab-git
+        #   jupyterlab-server
+        #   motorcycle
+        #   nbdime
+        #   nbgitpuller
+        #   notebook
+        #   notebook-shim
+        #   voila
+    jupyter-server-fileid==0.9.3
+        # via jupyter-server-ydoc
+    jupyter-server-proxy==4.5.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jupyter-app-launcher
+    jupyter-server-terminals==0.5.4
+        # via jupyter-server
+    jupyter-server-ydoc==2.4.2
+        # via
+        #   -r /home/ai/micromamba/temps/common_pip_packages.txt
+        #   jupyter-collaboration
+    jupyter-ydoc==3.5.0
+        # via jupyter-server-ydoc
+    jupyterhub==6.0.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/common.pip
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    jupyterlab==4.6.3
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jupyter
+        #   jupyter-collaboration
+        #   notebook
+    jupyterlab-git==0.54.1
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    jupyterlab-git-core==0.54.1
+        # via jupyterlab-git
+    jupyterlab-pygments==0.3.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   nbconvert
+    jupyterlab-server==2.28.0
+        # via
+        #   jupyterlab
+        #   notebook
+        #   voila
+    jupyterlab-widgets==3.0.17
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   ipywidgets
+    jupytext==1.19.5
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    keyring==25.7.0
+        # via astroquery
+    kiwisolver==1.5.1
+        # via
+        #   matplotlib
+        #   vispy
+    lark==1.3.1
+        # via rfc3987-syntax
+    lazy-loader==0.5
+        # via scikit-image
+    lcviz==2.0.0
+        # via
+        #   -r references/tike_content/content/notebooks/lcviz-tutorial/requirements.txt
+        #   -r references/tike_content/content/notebooks/tglc/requirements.txt
+    lightkurve==2.6.0
+        # via
+        #   -r references/mast_notebooks/notebooks/Kepler/identifying_transiting_planet_signals/requirements.txt
+        #   -r references/mast_notebooks/notebooks/Kepler/instrumental_noise_4_electronic_noise/requirements.txt
+        #   -r references/mast_notebooks/notebooks/Kepler/measuring_a_rotation_period/requirements.txt
+        #   -r references/tike_content/content/notebooks/lcviz-tutorial/requirements.txt
+        #   -r references/tike_content/content/notebooks/tglc/requirements.txt
+        #   lcviz
+    locket==1.0.0
+        # via partd
+    lsstdesc-coord==1.3.1
+        # via -r /home/ai/micromamba/temps/extra_pip_packages.txt
+    lxml==6.1.3
+        # via pysiaf
+    lz4==4.4.5
+        # via roman-datamodels
+    mako==1.4.1
+        # via alembic
+    markdown==3.10.3
+        # via
+        #   pymdown-extensions
+        #   solara-ui
+    markdown-it-py==4.2.0
+        # via
+        #   jupytext
+        #   mdit-py-plugins
+        #   rich
+    markupsafe==3.0.3
+        # via
+        #   flask
+        #   jinja2
+        #   mako
+        #   nbconvert
+        #   werkzeug
+    mast-aladin @ git+https://github.com/spacetelescope/mast-aladin.git@60e6459ecdf187caf6f488ae6fdf15a6be04b46b
+        # via -r references/mast_notebooks/notebooks/interactive_data_exploration/how_to/browse_roman_observations/requirements.txt
+    mast-table @ git+https://github.com/spacetelescope/mast-table.git@3fc810b68c787fc29287b4635e45d9f23d6e9aea
+        # via
+        #   -r references/mast_notebooks/notebooks/interactive_data_exploration/how_to/browse_roman_observations/requirements.txt
+        #   mast-aladin
+    matplotlib==3.11.1
+        # via
+        #   -r references/mast_notebooks/notebooks/HSC/HSC_TAP/requirements.txt
+        #   -r references/mast_notebooks/notebooks/Kepler/instrumental_noise_4_electronic_noise/requirements.txt
+        #   -r references/mast_notebooks/notebooks/TESS/beginner_how_to_use_lc/requirements.txt
+        #   -r references/mast_notebooks/notebooks/TESS/beginner_tour_lc_tp/requirements.txt
+        #   -r references/science-platform-images/deployments/common/common-env/docs.pip
+        #   -r references/tike_content/content/notebooks/data-access/requirements.txt
+        #   -r references/tike_content/content/notebooks/tglc/requirements.txt
+        #   -r references/tike_content/content/notebooks/zooniverse_view_lightcurve/requirements.txt
+        #   glue-core
+        #   ipympl
+        #   ipyvolume
+        #   jdaviz
+        #   lightkurve
+        #   mpl-scatter-density
+        #   pysiaf
+        #   radio-beam
+        #   specreduce
+    matplotlib-inline==0.2.2
+        # via
+        #   ipykernel
+        #   ipython
+    mccabe==0.7.0
+        # via flake8
+    mdit-py-plugins==0.6.1
+        # via jupytext
+    mdurl==0.1.2
+        # via markdown-it-py
+    memoization==0.4.0 ; python_full_version < '4'
+        # via lightkurve
+    mistune==3.3.4
+        # via nbconvert
+    more-itertools==11.1.0
+        # via
+        #   jaraco-classes
+        #   jaraco-functools
+    motorcycle==0.1.2
+        # via -r /home/ai/micromamba/temps/common_pip_packages.txt
+    mpl-scatter-density==0.8
+        # via glue-core
+    multidict==6.7.1
+        # via
+        #   aiobotocore
+        #   aiohttp
+        #   yarl
+    mypy-extensions==1.1.0
+        # via black
+    nab-index==0.0.17
+        # via
+        #   nab-project
+        #   pipdeptree
+    nab-markersets==0.0.17
+        # via
+        #   nab-project
+        #   nab-provider
+    nab-project==0.0.17
+        # via pipdeptree
+    nab-provider==0.0.17
+        # via
+        #   nab-index
+        #   nab-project
+    nab-resolver==0.0.17
+        # via
+        #   nab-project
+        #   nab-provider
+    narwhals==2.26.0
+        # via
+        #   bokeh
+        #   scikit-learn
+    nb-wrangler==0.9.2
+        # via -r /home/ai/micromamba/temps/common_pip_packages.txt
+    nbclassic==1.3.3
+        # via jdaviz
+    nbclient==0.11.0
+        # via
+        #   nbconvert
+        #   papermill
+        #   voila
+    nbconvert==7.17.1
+        # via
+        #   jupyter
+        #   jupyter-server
+        #   nbsphinx
+        #   voila
+    nbdime==4.0.4
+        # via jupyterlab-git-core
+    nbformat==5.11.1
+        # via
+        #   jupyter-server
+        #   jupyterlab-git-core
+        #   jupytext
+        #   nbclient
+        #   nbconvert
+        #   nbdime
+        #   nbsphinx
+        #   papermill
+        #   solara-server
+    nbgitpuller==1.3.0
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    nbsphinx==0.9.8
+        # via -r references/science-platform-images/deployments/common/common-env/docs.pip
+    ndcube==2.4.1
+        # via specutils
+    nest-asyncio==1.6.0
+        # via nbclassic
+    nest-asyncio2==1.7.2
+        # via ipykernel
+    networkx==3.6.1
+        # via scikit-image
+    notebook==7.6.2
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jupyter
+    notebook-shim==0.2.4
+        # via
+        #   jupyterlab
+        #   nbclassic
+        #   notebook
+    numpy==2.5.3
+        # via
+        #   -r references/mast_notebooks/notebooks/HSC/HSC_TAP/requirements.txt
+        #   -r references/mast_notebooks/notebooks/Kepler/identifying_transiting_planet_signals/requirements.txt
+        #   -r references/mast_notebooks/notebooks/Kepler/instrumental_noise_4_electronic_noise/requirements.txt
+        #   -r references/mast_notebooks/notebooks/Kepler/measuring_a_rotation_period/requirements.txt
+        #   -r references/mast_notebooks/notebooks/TESS/beginner_how_to_use_lc/requirements.txt
+        #   -r references/mast_notebooks/notebooks/TESS/beginner_tour_lc_tp/requirements.txt
+        #   -r references/science-platform-images/deployments/common/common-env/common.pip
+        #   -r references/tike_content/content/notebooks/data-access/requirements.txt
+        #   -r references/tike_content/content/notebooks/tglc/requirements.txt
+        #   asdf
+        #   asdf-astropy
+        #   astropy
+        #   astroquery
+        #   autograd
+        #   bokeh
+        #   bqplot
+        #   casa-formats-io
+        #   contourpy
+        #   crds
+        #   dask
+        #   echo
+        #   fast-histogram
+        #   glue-core
+        #   gwcs
+        #   h5py
+        #   healpy
+        #   imageio
+        #   ipydatawidgets
+        #   ipympl
+        #   ipyvolume
+        #   lightkurve
+        #   lsstdesc-coord
+        #   matplotlib
+        #   mpl-scatter-density
+        #   ndcube
+        #   oktopus
+        #   pandas
+        #   patsy
+        #   photutils
+        #   pyerfa
+        #   pysiaf
+        #   pythreejs
+        #   radio-beam
+        #   regions
+        #   roman-datamodels
+        #   scikit-image
+        #   scikit-learn
+        #   scipy
+        #   shapely
+        #   solara-ui
+        #   specreduce
+        #   spectral-cube
+        #   specutils
+        #   spherical-geometry
+        #   stdatamodels
+        #   tifffile
+        #   vispy
+    numpydoc==1.10.0
+        # via sphinx-astropy
+    oauthlib==3.3.1
+        # via jupyterhub
+    oktopus==0.1.2
+        # via -r /home/ai/micromamba/temps/extra_pip_packages.txt
+    openpyxl==3.1.5
+        # via
+        #   glue-core
+        #   pysiaf
+    opentelemetry-api==1.44.0
+        # via ddtrace
+    orderly-set==5.5.0
+        # via deepdiff
+    packaging==26.3
+        # via
+        #   asdf
+        #   asdf-astropy
+        #   astropy
+        #   black
+        #   bokeh
+        #   build
+        #   dask
+        #   deprecation
+        #   ipykernel
+        #   jdaviz
+        #   jupyter-events
+        #   jupyter-packaging
+        #   jupyter-server
+        #   jupyterhub
+        #   jupyterlab
+        #   jupyterlab-git-core
+        #   jupyterlab-server
+        #   jupytext
+        #   lazy-loader
+        #   matplotlib
+        #   nab-index
+        #   nab-project
+        #   nbconvert
+        #   patsy
+        #   pytest
+        #   pytest-doctestplus
+        #   pytest-openfiles
+        #   radio-beam
+        #   scikit-image
+        #   spectral-cube
+        #   sphinx
+        #   sphinx-astropy
+        #   sphinx-automodapi
+        #   vispy
+        #   wheel
+    pamela==1.2.0 ; sys_platform != 'win32'
+        # via jupyterhub
+    pandas==2.3.3
+        # via
+        #   bqplot
+        #   glue-core
+        #   lightkurve
+    pandocfilters==1.5.1
+        # via nbconvert
+    papermill==2.7.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/common.pip
+        #   -r references/science-platform-images/deployments/common/common-env/required.pip
+        #   nb-wrangler
+    parsley==1.3
+        # via crds
+    parso==0.8.7
+        # via jedi
+    partd==1.4.2
+        # via dask
+    pathspec==1.1.1
+        # via black
+    patsy==1.0.3
+        # via lightkurve
+    pexpect==4.9.0
+        # via
+        #   ipython
+        #   jupyterlab-git-core
+    photutils==3.0.0
+        # via jdaviz
+    pillow==12.3.0
+        # via
+        #   bokeh
+        #   bqplot-image-gl
+        #   imageio
+        #   ipympl
+        #   ipyvolume
+        #   matplotlib
+        #   scikit-image
+        #   solara-ui
+        #   sphinx-astropy
+        #   sphinx-gallery
+    pip==26.2.1
+        # via pip-tools
+    pip-tools==7.6.1
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    pipdeptree==4.2.3
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    platformdirs==4.11.8
+        # via
+        #   black
+        #   jupyter-core
+    playwright==1.62.0
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    pluggy==1.6.0
+        # via pytest
+    prometheus-client==0.26.0
+        # via
+        #   jupyter-resource-usage
+        #   jupyter-server
+        #   jupyterhub
+    prompt-toolkit==3.0.53
+        # via
+        #   ipython
+        #   jupyter-console
+    propcache==0.5.2
+        # via
+        #   aiohttp
+        #   yarl
+    psutil==7.2.2
+        # via
+        #   ipykernel
+        #   ipython
+        #   jupyter-resource-usage
+        #   jupyterhub
+        #   pytest-openfiles
+    psycopg2-binary==2.9.12
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    psygnal==0.15.1
+        # via anywidget
+    ptyprocess==0.7.0
+        # via
+        #   pexpect
+        #   terminado
+    pure-eval==0.2.3
+        # via stack-data
+    pyarrow==25.0.1
+        # via roman-datamodels
+    pycares==5.0.1
+        # via aiodns
+    pycodestyle==2.14.0
+        # via flake8
+    pycparser==3.0 ; implementation_name != 'PyPy'
+        # via cffi
+    pycrdt==0.13.1
+        # via
+        #   jupyter-server-ydoc
+        #   jupyter-ydoc
+        #   pycrdt-store
+        #   pycrdt-websocket
+    pycrdt-store==0.1.4
+        # via pycrdt-websocket
+    pycrdt-websocket==0.16.2
+        # via jupyter-server-ydoc
+    pydantic==2.13.5
+        # via jupyterhub
+    pydantic-core==2.46.5
+        # via pydantic
+    pydata-sphinx-theme==0.18.0
+        # via sunpy-sphinx-theme
+    pydeps==3.0.8
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
+    pyee==13.0.1
+        # via playwright
+    pyerfa==2.0.1.5
+        # via astropy
+    pyflakes==3.4.0
+        # via flake8
+    pygments==2.21.0
+        # via
+        #   accessible-pygments
+        #   ipython
+        #   ipython-pygments-lexers
+        #   jupyter-console
+        #   nbconvert
+        #   nbdime
+        #   pydata-sphinx-theme
+        #   pytest
+        #   rich
+        #   solara-ui
+        #   sphinx
+    pymdown-extensions==11.0.2
+        # via solara-ui
+    pyparsing==3.3.2
+        # via matplotlib
+    pyproject-hooks==1.2.0
+        # via
+        #   build
+        #   nab-project
+        #   pip-tools
+    pysiaf==0.28.0
+        # via mast-aladin
+    pytest==9.1.1
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/testing.pip
+        #   ci-watson
+        #   pytest-doctestplus
+        #   pytest-openfiles
+        #   pytest-skip-slow
+    pytest-doctestplus==1.7.1
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/testing.pip
+        #   sphinx-astropy
+    pytest-openfiles==0.6.0
+        # via -r references/science-platform-images/deployments/common/common-env/testing.pip
+    pytest-skip-slow==1.1.0
+        # via ci-watson
+    python-dateutil==2.9.0.post0
+        # via
+        #   aiobotocore
+        #   arrow
+        #   botocore
+        #   jupyter-client
+        #   jupyterhub
+        #   matplotlib
+        #   pandas
+    python-dotenv==1.2.3
+        # via dotenv
+    python-json-logger==4.2.0
+        # via jupyter-events
+    pythreejs==2.4.2
+        # via ipyvolume
+    pytokens==0.4.1
+        # via black
+    pytz==2026.3.post1
+        # via pandas
+    pyvo==1.9.1
+        # via
+        #   -r references/mast_notebooks/notebooks/HSC/HSC_TAP/requirements.txt
+        #   astroquery
+        #   jdaviz
+    pywin32-ctypes==0.2.3 ; sys_platform == 'win32'
+        # via keyring
+    pywinpty==3.0.5 ; os_name == 'nt'
+        # via
+        #   jupyter-server
+        #   jupyter-server-terminals
+        #   terminado
+    pyyaml==6.0.3
+        # via
+        #   asdf
+        #   astropy
+        #   bokeh
+        #   dask
+        #   jdaviz
+        #   jupyter-app-launcher
+        #   jupyter-events
+        #   jupytext
+        #   papermill
+        #   pymdown-extensions
+        #   rad
+        #   roman-datamodels
+        #   yq
+    pyzmq==27.2.0
+        # via
+        #   ipykernel
+        #   jupyter-client
+        #   jupyter-console
+        #   jupyter-resource-usage
+        #   jupyter-server
+    rad==1.1.0
+        # via roman-datamodels
+    radio-beam==0.3.10
+        # via spectral-cube
+    reacton==1.10.3
+        # via solara-ui
+    readchar==4.2.2
+        # via ci-watson
+    referencing==0.37.0
+        # via
+        #   jsonschema
+        #   jsonschema-specifications
+        #   jupyter-events
+    regions==0.12
+        # via
+        #   glue-astronomy
+        #   jdaviz
+        #   mast-aladin
+    requests==2.34.2
+        # via
+        #   -r references/mast_notebooks/notebooks/HSC/HSC_TAP/requirements.txt
+        #   -r references/science-platform-images/deployments/common/common-env/common.pip
+        #   astroquery
+        #   ci-watson
+        #   crds
+        #   ipyvolume
+        #   jdaviz
+        #   jupyterhub
+        #   jupyterlab-server
+        #   lightkurve
+        #   nbdime
+        #   papermill
+        #   pysiaf
+        #   pyvo
+        #   requests-mock
+        #   solara-ui
+        #   sphinx
+    requests-mock==1.12.1
+        # via -r references/science-platform-images/deployments/common/common-env/testing.pip
+    rfc3339-validator==0.1.4
+        # via
+        #   jsonschema
+        #   jupyter-events
+    rfc3986-validator==0.1.1
+        # via
+        #   jsonschema
+        #   jupyter-events
+    rfc3987-syntax==1.1.0
+        # via jsonschema
+    rich==15.0.0
+        # via rich-click
+    rich-click==1.9.9
+        # via solara-server
+    roman-datamodels==1.1.0
+        # via mast-aladin
+    roman-numerals==4.1.0
+        # via sphinx
+    rpds-py==2026.6.3
+        # via
+        #   jsonschema
+        #   referencing
+    ruamel-yaml==0.19.1
+        # via nb-wrangler
+    s3fs==2026.7.0
+        # via
+        #   jdaviz
+        #   lightkurve
+    s3transfer==0.19.2
+        # via boto3
+    scikit-image==0.26.0
+        # via
+        #   glue-jupyter
+        #   jdaviz
+    scikit-learn==1.9.0
+        # via lightkurve
+    scipy==1.18.1
+        # via
+        #   -r references/mast_notebooks/notebooks/HSC/HSC_TAP/requirements.txt
+        #   glue-core
+        #   gwcs
+        #   lightkurve
+        #   ndcube
+        #   oktopus
+        #   photutils
+        #   pysiaf
+        #   radio-beam
+        #   scikit-image
+        #   scikit-learn
+        #   specreduce
+        #   specutils
+    secretstorage==3.5.0 ; sys_platform == 'linux'
+        # via keyring
+    semantic-version==2.10.0
+        # via
+        #   asdf
+        #   rad
+        #   roman-datamodels
+    send2trash==2.1.0
+        # via jupyter-server
+    setuptools==81.0.0
+        # via
+        #   jupyter-packaging
+        #   nb-wrangler
+        #   pip-tools
+        #   radio-beam
+        #   spectral-cube
+    shapely==2.1.2
+        # via glue-core
+    sidecar==0.8.1
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jdaviz
+        #   mast-aladin
+    simpervisor==1.0.0
+        # via jupyter-server-proxy
+    six==1.17.0
+        # via
+        #   html5lib
+        #   python-dateutil
+        #   rfc3339-validator
+    smmap==5.0.3
+        # via gitdb
+    snowballstemmer==3.1.1
+        # via sphinx
+    solara==1.61.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+        #   jdaviz
+        #   mast-aladin
+        #   mast-table
+    solara-server==1.61.0
+        # via solara
+    solara-ui==1.61.0
+        # via
+        #   solara
+        #   solara-server
+    soupsieve==2.9.2
+        # via beautifulsoup4
+    specreduce==1.9.0
+        # via
+        #   glue-astronomy
+        #   jdaviz
+    spectral-cube==0.6.7
+        # via glue-astronomy
+    specutils==2.4.0
+        # via
+        #   glue-astronomy
+        #   jdaviz
+        #   specreduce
+    spherical-geometry==1.4.0
+        # via jdaviz
+    sphinx==9.1.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/docs.pip
+        #   astropy-sphinx-theme
+        #   nbsphinx
+        #   numpydoc
+        #   pydata-sphinx-theme
+        #   sphinx-astropy
+        #   sphinx-automodapi
+        #   sphinx-gallery
+        #   sphinx-rtd-theme
+        #   sphinxcontrib-jquery
+        #   sphinxext-opengraph
+        #   stsci-rtd-theme
+        #   sunpy-sphinx-theme
+    sphinx-astropy==1.11
+        # via -r references/science-platform-images/deployments/common/common-env/docs.pip
+    sphinx-automodapi==0.22.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/docs.pip
+        #   sphinx-astropy
+    sphinx-gallery==0.21.0
+        # via sphinx-astropy
+    sphinx-rtd-theme==3.1.0
+        # via
+        #   -r references/science-platform-images/deployments/common/common-env/docs.pip
+        #   stsci-rtd-theme
+    sphinxcontrib-applehelp==2.0.0
+        # via sphinx
+    sphinxcontrib-devhelp==2.0.0
+        # via sphinx
+    sphinxcontrib-htmlhelp==2.1.0
+        # via sphinx
+    sphinxcontrib-jquery==4.1
+        # via
+        #   sphinx-astropy
+        #   sphinx-rtd-theme
+    sphinxcontrib-jsmath==1.0.1
+        # via sphinx
+    sphinxcontrib-qthelp==2.0.0
+        # via sphinx
+    sphinxcontrib-serializinghtml==2.0.0
+        # via sphinx
+    sphinxext-opengraph==0.13.0
+        # via sunpy-sphinx-theme
+    sqlalchemy==2.0.52
+        # via
+        #   alembic
+        #   jupyterhub
+    sqlite-anyio==0.2.10
+        # via pycrdt-store
+    stack-data==0.6.3
+        # via ipython
+    starlette==1.6.0
+        # via solara-server
+    stdatamodels==6.0.0
+        # via jdaviz
+    stdlib-list==0.12.0
+        # via pydeps
+    stsci-announce @ git+https://github.com/spacetelescope/stsci-announce.git@7722f1bda1c35d55eb009b47646982a588ef3218
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    stsci-rtd-theme==1.0.1
+        # via -r references/science-platform-images/deployments/common/common-env/docs.pip
+    sunpy-sphinx-theme==2.2.2
+        # via astropy-sphinx-theme
+    tenacity==9.1.4
+        # via papermill
+    terminado==0.18.1
+        # via
+        #   jupyter-server
+        #   jupyter-server-terminals
+    threadpoolctl==3.6.0
+        # via scikit-learn
+    tifffile==2026.8.23
+        # via scikit-image
+    tinycss2==1.5.1
+        # via bleach
+    tomli==2.4.1
+        # via nab-project
+    tomli-w==1.2.0
+        # via nab-project
+    tomlkit==0.15.1
+        # via
+        #   jupyter-packaging
+        #   yq
+    toolz==1.1.0
+        # via
+        #   dask
+        #   partd
+    tornado==6.5.8
+        # via
+        #   bokeh
+        #   glue-jupyter
+        #   ipykernel
+        #   jupyter-client
+        #   jupyter-server
+        #   jupyter-server-proxy
+        #   jupyterhub
+        #   jupyterlab
+        #   nbdime
+        #   nbgitpuller
+        #   notebook
+        #   terminado
+    tqdm==4.70.0
+        # via
+        #   lightkurve
+        #   papermill
+        #   spectral-cube
+    traitlets==5.16.1
+        # via
+        #   bqplot
+        #   ipykernel
+        #   ipympl
+        #   ipython
+        #   ipyvolume
+        #   ipywidgets
+        #   jdaviz
+        #   jupyter-builder
+        #   jupyter-client
+        #   jupyter-console
+        #   jupyter-core
+        #   jupyter-events
+        #   jupyter-server
+        #   jupyter-server-proxy
+        #   jupyterhub
+        #   jupyterlab
+        #   jupyterlab-git
+        #   jupyterlab-git-core
+        #   mast-aladin
+        #   mast-table
+        #   matplotlib-inline
+        #   nbclient
+        #   nbconvert
+        #   nbformat
+        #   nbsphinx
+        #   pythreejs
+        #   traittypes
+        #   voila
+    traittypes==0.2.3
+        # via
+        #   bqplot
+        #   ipydatawidgets
+        #   ipyvolume
+    truststore==0.10.4
+        # via nab-index
+    typing-extensions==4.16.0
+        # via
+        #   alembic
+        #   anyio
+        #   anywidget
+        #   asdf
+        #   beautifulsoup4
+        #   jupyter-client
+        #   nab-index
+        #   nab-project
+        #   nab-provider
+        #   opentelemetry-api
+        #   pydantic
+        #   pydantic-core
+        #   pydata-sphinx-theme
+        #   pyee
+        #   reacton
+        #   sqlalchemy
+        #   sqlite-anyio
+        #   typing-inspection
+    typing-inspection==0.4.4
+        # via pydantic
+    tzdata==2026.3
+        # via
+        #   arrow
+        #   pandas
+    uncertainties==3.2.3
+        # via lightkurve
+    uri-template==1.3.0
+        # via jsonschema
+    urllib3==2.7.0
+        # via
+        #   botocore
+        #   lightkurve
+        #   nab-index
+        #   requests
+    uv==0.12.10
+        # via nb-wrangler
+    uvicorn==0.52.4
+        # via solara-server
+    vispy==0.17.0
+        # via jdaviz
+    voila==0.5.13
+        # via -r references/science-platform-images/deployments/common/common-env/jupyter.pip
+    watchdog==6.0.0
+        # via solara-server
+    watchfiles==1.2.0
+        # via solara-server
+    wcwidth==0.8.3
+        # via prompt-toolkit
+    webcolors==25.10.0
+        # via jsonschema
+    webencodings==0.6.1
+        # via
+        #   bleach
+        #   html5lib
+        #   tinycss2
+    websocket-client==1.9.2
+        # via jupyter-server
+    websockets==17.1
+        # via
+        #   solara-server
+        #   voila
+    werkzeug==3.1.8
+        # via flask
+    wheel==0.48.0
+        # via
+        #   jupyter-packaging
+        #   pip-tools
+    widgetsnbextension==4.0.16
+        # via ipywidgets
+    wrapt==2.4.0
+        # via
+        #   aiobotocore
+        #   ddtrace
+    xlrd==2.0.2
+        # via glue-core
+    xmltodict==1.0.4
+        # via yq
+    xyzservices==2026.9.1
+        # via bokeh
+    yarl==1.24.5
+        # via aiohttp
+    yq==4.1.2
+        # via -r references/science-platform-images/deployments/common/common-env/common.pip
