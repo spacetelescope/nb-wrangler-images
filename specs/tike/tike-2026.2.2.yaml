@@ -26,8 +26,8 @@ system:  # Ignore unless you're developing for wrangler or care about update dat
   #   pip: pip
   #   # choose this over any env var setting but not CLI
   #   favor: spec
-  date_updated: '2026-12-14T00:52:41.766665'
-  spec_sha256: 6cb56d75af113ef4305206188b1171fa11f0bf9958a675ca283602259e8d0521
+  date_updated: '2026-12-14T13:15:22.380562'
+  spec_sha256: 67518fb8caffae2b6ea64f02db368bb006de9ca2e8c78ed7208d560d97c938a2
 
 repositories:
   tike_content:
@@ -93,6 +93,8 @@ common_pip_packages:
   - ipyvuetify==1.11.3
   - ipygoldenlayout==0.4.0
   - ipysplitpanes==0.2.0
+  - solara==1.61.0
+  - glue-jupyter==0.29.0
 
 # Packages for which overall dependency constaints overridden. May defeat
 # overall constraint resolution since it is overriding these w/o concern
