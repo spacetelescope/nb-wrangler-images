@@ -26,8 +26,8 @@ system:  # Ignore unless you're developing for wrangler or care about update dat
   #   pip: pip
   #   # choose this over any env var setting but not CLI
   #   favor: spec
-  date_updated: '2026-12-14T13:15:22.380562'
-  spec_sha256: 67518fb8caffae2b6ea64f02db368bb006de9ca2e8c78ed7208d560d97c938a2
+  date_updated: '2026-12-14T15:57:32.504099'
+  spec_sha256: 3dfc7b727821216a049b1466a4363547c798b37ee758aca8c08f9f637a4b7f54
 
 repositories:
   tike_content:
@@ -89,12 +89,16 @@ common_pip_packages:
   - dotenv
   - jupyter-collaboration<5
   - jupyter-server-ydoc<3
+
+  # Security update pins
   - ipyvue==1.12.0
   - ipyvuetify==1.11.3
   - ipygoldenlayout==0.4.0
   - ipysplitpanes==0.2.0
   - solara==1.61.0
   - glue-jupyter==0.29.0
+  - glue-core==1.27.0
+  - reacton==1.10.3
 
 # Packages for which overall dependency constaints overridden. May defeat
 # overall constraint resolution since it is overriding these w/o concern
