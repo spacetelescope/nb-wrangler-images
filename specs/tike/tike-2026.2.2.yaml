@@ -20,13 +20,14 @@ system:  # Ignore unless you're developing for wrangler or care about update dat
   spi:
     repo: https://github.com/spacetelescope/science-platform-images.git
     ref: main
+
   # commands:
   #   # default is "uv pip".  SPI had to use pip.  pip not picky about pyproject.toml version;  uv crashes
   #   pip: pip
   #   # choose this over any env var setting but not CLI
   #   favor: spec
-  date_updated: '2026-12-11T15:39:55.133875'
-  spec_sha256: e28ee4f87c6e42d6344fd3c83b21435c3d9c2dffcaabec0323488d33b2e6b17f
+  date_updated: '2026-12-14T00:52:41.766665'
+  spec_sha256: 6cb56d75af113ef4305206188b1171fa11f0bf9958a675ca283602259e8d0521
 
 repositories:
   tike_content:
@@ -81,13 +82,17 @@ extra_pip_packages:
 
 # Packages installed by pip or uv pip in both base and mission environments.
 common_pip_packages:
+  - nb-wrangler
   - bqplot-gl==0.0.0
   - bqplot>=0.12.47,<0.13
   - motorcycle==0.1.2
   - dotenv
   - jupyter-collaboration<5
   - jupyter-server-ydoc<3
-  - nb-wrangler
+  - ipyvue==1.12.0
+  - ipyvuetify==1.11.3
+  - ipygoldenlayout==0.4.0
+  - ipysplitpanes==0.2.0
 
 # Packages for which overall dependency constaints overridden. May defeat
 # overall constraint resolution since it is overriding these w/o concern
