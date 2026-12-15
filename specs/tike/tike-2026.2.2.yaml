@@ -342,7 +342,7 @@ out:
         - papermill
         - pip-tools
         - pipdeptree
-        - playwright
+        # - playwright
         - psycopg2-binary
         - pydeps
         - requests
@@ -632,7 +632,7 @@ out:
         # via solara-ui
     casa-formats-io==0.3.0
         # via spectral-cube
-    certifi==2026.7.22
+    certifi==2026.10.18
         # via
         #   httpcore
         #   httpx
@@ -1423,7 +1423,7 @@ out:
         #   jupyterlab-git-core
     photutils==3.0.0
         # via jdaviz
-    pillow==12.3.0
+    pillow==13.0
         # via
         #   bokeh
         #   bqplot-image-gl
@@ -1935,7 +1935,7 @@ out:
         #   lightkurve
         #   nab-index
         #   requests
-    uv==0.12.10
+    uv==0.13.4
         # via nb-wrangler
     uvicorn==0.52.4
         # via solara-server
