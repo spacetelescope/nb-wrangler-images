@@ -26,8 +26,8 @@ system:  # Ignore unless you're developing for wrangler or care about update dat
   #   pip: pip
   #   # choose this over any env var setting but not CLI
   #   favor: spec
-  date_updated: '2026-12-16T19:21:14.723177'
-  spec_sha256: 766d6a41bd1813a817c7d911e6c159ebe80b5b429b11d568d1b2ab8782effacf
+  date_updated: '2026-12-16T21:23:31.747367'
+  spec_sha256: dd052738bbc84a5ebdc0c52c156d536f38f5ec00c12da8d66778a3d02f4e404d
 
 repositories:
   tike_content:
