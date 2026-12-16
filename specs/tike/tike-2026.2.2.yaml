@@ -26,8 +26,8 @@ system:  # Ignore unless you're developing for wrangler or care about update dat
   #   pip: pip
   #   # choose this over any env var setting but not CLI
   #   favor: spec
-  date_updated: '2026-12-16T21:23:31.747367'
-  spec_sha256: dd052738bbc84a5ebdc0c52c156d536f38f5ec00c12da8d66778a3d02f4e404d
+  date_updated: '2026-12-16T22:29:13.703412'
+  spec_sha256: 1340af7af2e50f2bbf37ed7fc9ea6845a0eacbe2ba0b7fd22d3db7eeee8915ae
 
 repositories:
   tike_content:
@@ -1980,7 +1980,7 @@ out:
         # via yq
     xyzservices==2026.9.1
         # via bokeh
-    yarl==1.24.5
+    yarl==1.25.1
         # via aiohttp
     yq==4.1.2
         # via -r references/science-platform-images/deployments/common/common-env/common.pip
