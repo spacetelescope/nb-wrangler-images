@@ -632,7 +632,7 @@ out:
         # via solara-ui
     casa-formats-io==0.3.0
         # via spectral-cube
-    certifi==2026.10.18
+    certifi==2026.11.20
         # via
         #   httpcore
         #   httpx
@@ -1435,7 +1435,7 @@ out:
         #   solara-ui
         #   sphinx-astropy
         #   sphinx-gallery
-    pip==26.2.1
+    pip==26.3.1
         # via pip-tools
     pip-tools==7.6.1
         # via -r references/science-platform-images/deployments/common/common-env/common.pip
@@ -1445,7 +1445,7 @@ out:
         # via
         #   black
         #   jupyter-core
-    playwright==1.62.0
+    #playwright==1.62.0
         # via -r references/science-platform-images/deployments/common/common-env/common.pip
     pluggy==1.6.0
         # via pytest
@@ -1935,7 +1935,7 @@ out:
         #   lightkurve
         #   nab-index
         #   requests
-    uv==0.13.4
+    uv==0.13.16
         # via nb-wrangler
     uvicorn==0.52.4
         # via solara-server
